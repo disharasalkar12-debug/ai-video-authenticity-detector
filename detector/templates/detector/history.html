@@ -1,0 +1,28 @@
+{% extends 'detector/base.html' %}
+{% block content %}
+<section class="container page-section">
+    <h2 class="fw-bold mb-4">Analysis History</h2>
+    <div class="table-responsive panel-card">
+        <table class="table table-dark table-hover align-middle mb-0">
+            <thead><tr><th>ID</th><th>Video</th><th>Verdict</th><th>Confidence</th><th>Raw</th><th>AI</th><th>Frames</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+            {% for a in analyses %}
+                <tr>
+                    <td>{{ a.id }}</td>
+                    <td>{{ a.video.name }}</td>
+                    <td><span class="badge text-bg-info">{{ a.get_result_display }}</span></td>
+                    <td>{{ a.confidence }}%</td>
+                    <td>{{ a.raw_score }}%</td>
+                    <td>{{ a.ai_generated_score }}%</td>
+                    <td>{{ a.total_frames }}</td>
+                    <td>{{ a.uploaded_at|date:"d M Y, h:i A" }}</td>
+                    <td><a class="btn btn-sm btn-outline-light" href="{% url 'detector:result' a.id %}">Open</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="9" class="text-center text-secondary py-4">No videos analyzed yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

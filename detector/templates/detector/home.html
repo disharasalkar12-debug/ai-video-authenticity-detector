@@ -1,0 +1,36 @@
+{% extends 'detector/base.html' %}
+{% block content %}
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="badge rounded-pill text-bg-primary mb-3">Final Year AI Forensics Project</span>
+                <h1 class="display-4 fw-bold">AI Video Authenticity Detector</h1>
+                <p class="lead mt-3">Upload a video and classify it as raw footage, edited/manipulated, face deepfake, or AI-generated using a modular forensic-analysis pipeline.</p>
+                <div class="d-flex gap-3 mt-4 flex-wrap">
+                    <a class="btn btn-primary btn-lg px-4" href="{% url 'detector:upload' %}">Analyze Video</a>
+                    <a class="btn btn-outline-light btn-lg px-4" href="{% url 'detector:history' %}">View History</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="cyber-card p-4">
+                    <h5 class="mb-3">Forensic Pipeline</h5>
+                    <div class="pipeline-step">1. Video upload and validation</div>
+                    <div class="pipeline-step">2. Frame sampling and quality checks</div>
+                    <div class="pipeline-step">3. Face-deepfake artifact analysis</div>
+                    <div class="pipeline-step">4. Compression, metadata, and temporal analysis</div>
+                    <div class="pipeline-step">5. Multi-class authenticity verdict</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-4">
+        <div class="col-md-4"><div class="feature-card"><h4>Four Verdict Classes</h4><p>Raw footage, edited/manipulated, face deepfake, and AI-generated video.</p></div></div>
+        <div class="col-md-4"><div class="feature-card"><h4>Model-Ready Design</h4><p>Connect EfficientNet, XceptionNet, ViT, TimeSformer, or any custom PyTorch model.</p></div></div>
+        <div class="col-md-4"><div class="feature-card"><h4>Grade-Friendly Evaluation</h4><p>Includes a separate efficiency checker for accuracy, F1-score, confusion matrix, and runtime.</p></div></div>
+    </div>
+</section>
+{% endblock %}

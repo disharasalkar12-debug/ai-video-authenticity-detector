@@ -1,0 +1,20 @@
+{% extends 'detector/base.html' %}
+{% block content %}
+<section class="container page-section">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="upload-card">
+                <h2 class="fw-bold mb-2">Upload Video</h2>
+                <p class="text-secondary mb-4">Supported: MP4, MOV, AVI, MKV, WEBM. Use a clear face video for better analysis.</p>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.video }}
+                    {% if form.video.errors %}<div class="text-danger mt-2">{{ form.video.errors }}</div>{% endif %}
+                    <button class="btn btn-primary btn-lg w-100 mt-4" type="submit">Start Deepfake Analysis</button>
+                </form>
+                <div class="small text-secondary mt-3">Processing happens after upload. For large videos, sample fewer frames in <code>video_processor.py</code>.</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

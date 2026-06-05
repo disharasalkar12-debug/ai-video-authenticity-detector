@@ -1,0 +1,118 @@
+{% extends 'detector/base.html' %}
+{% block content %}
+<section class="container page-section">
+    <div class="result-header {{ analysis.result|lower }}">
+        <p class="mb-1 text-uppercase small">Video Authenticity Verdict</p>
+        <h1 class="fw-bold">{{ analysis.get_result_display }}</h1>
+        {% if analysis.result == 'FAILED' %}
+            <p>{{ analysis.error_message }}</p>
+        {% else %}
+            <p class="lead">Confidence: {{ analysis.confidence }}% | Processing Time: {{ analysis.processing_time }}s</p>
+        {% endif %}
+    </div>
+
+    {% if analysis.result != 'FAILED' %}
+    <div class="row g-4 mt-3">
+        <div class="col-md-3"><div class="stat-card"><span>Raw Footage</span><strong>{{ analysis.raw_score }}%</strong></div></div>
+        <div class="col-md-3"><div class="stat-card"><span>Edited / Manipulated</span><strong>{{ analysis.edited_score }}%</strong></div></div>
+        <div class="col-md-3"><div class="stat-card"><span>Face Deepfake</span><strong>{{ analysis.deepfake_score }}%</strong></div></div>
+        <div class="col-md-3"><div class="stat-card"><span>AI Generated</span><strong>{{ analysis.ai_generated_score }}%</strong></div></div>
+    </div>
+
+    <div class="row g-4 mt-3">
+        <div class="col-md-3"><div class="stat-card"><span>Frames Sampled</span><strong>{{ analysis.total_frames }}</strong></div></div>
+        <div class="col-md-3"><div class="stat-card"><span>Faces Analyzed</span><strong>{{ analysis.analyzed_faces }}</strong></div></div>
+        <div class="col-md-3"><div class="stat-card"><span>Compression Score</span><strong>{{ analysis.compression_score }}%</strong></div></div>
+        <div class="col-md-3"><div class="stat-card"><span>Temporal Score</span><strong>{{ analysis.temporal_score }}%</strong></div></div>
+    </div>
+
+    <div class="row g-4 mt-3">
+        <div class="col-lg-8">
+            <div class="panel-card">
+                <h4>Frame-wise Risk Analysis</h4>
+                <canvas id="scoreChart" height="120"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="panel-card">
+                <h4>Decision Explanation</h4>
+                <p class="text-secondary">This version combines face artifacts, synthetic texture, compression traces, temporal inconsistency, and metadata signals.</p>
+                <ul class="text-secondary">
+                    <li>High face artifacts → deepfake tendency</li>
+                    <li>High compression/metadata anomaly → edited tendency</li>
+                    <li>High synthetic texture/temporal inconsistency → AI-generated tendency</li>
+                    <li>Low risk across signals → raw footage tendency</li>
+                </ul>
+                <p class="small text-warning mb-0">Demo mode is model-ready but not a substitute for trained weights.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-3">
+        <div class="col-lg-6">
+            <div class="panel-card">
+                <h4>Class Probability Chart</h4>
+                <canvas id="classChart" height="150"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="panel-card">
+                <h4>Forensic Signal Chart</h4>
+                <canvas id="signalChart" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-card mt-4">
+        <h4>Suspicious Frame Samples</h4>
+        <div class="row g-3 mt-1">
+            {% for item in analysis.suspicious_images_json %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="face-tile">
+                    <img src="{{ item.image }}" alt="Suspicious frame" class="img-fluid rounded">
+                    <div class="small mt-2">Frame {{ item.frame }}</div>
+                    <strong>{{ item.score }}% {{ item.label }}</strong>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-secondary">No high-risk face crops found. This may happen for raw footage or non-face videos.</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+{{ analysis.frame_scores_json|json_script:"frameScores" }}
+<script>
+const frameScores = JSON.parse(document.getElementById('frameScores').textContent || '[]');
+const labels = frameScores.map(item => `F${item.frame}`);
+const riskData = frameScores.map(item => item.risk_score);
+if (document.getElementById('scoreChart')) {
+    new Chart(document.getElementById('scoreChart'), {
+        type: 'line',
+        data: { labels, datasets: [{ label: 'Risk Score %', data: riskData, tension: 0.35, fill: false }] },
+        options: { scales: { y: { min: 0, max: 100 } } }
+    });
+}
+if (document.getElementById('classChart')) {
+    new Chart(document.getElementById('classChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Raw', 'Edited', 'Deepfake', 'AI Generated'],
+            datasets: [{ label: 'Probability %', data: [{{ analysis.raw_score }}, {{ analysis.edited_score }}, {{ analysis.deepfake_score }}, {{ analysis.ai_generated_score }}] }]
+        },
+        options: { scales: { y: { min: 0, max: 100 } } }
+    });
+}
+if (document.getElementById('signalChart')) {
+    new Chart(document.getElementById('signalChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Metadata', 'Compression', 'Temporal', 'Face Artifact'],
+            datasets: [{ label: 'Signal Strength %', data: [{{ analysis.metadata_score }}, {{ analysis.compression_score }}, {{ analysis.temporal_score }}, {{ analysis.face_artifact_score }}] }]
+        },
+        options: { scales: { y: { min: 0, max: 100 } } }
+    });
+}
+</script>
+{% endblock %}
